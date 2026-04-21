@@ -12,4 +12,27 @@ router.get("/", async (req, res) => {
   }
 });
 
+router.get('/search', async (req, res) => {
+  try {
+    const query = req.query.query;
+
+    // Edge case: no query
+    if (!query) {
+      return res.status(400).json({ error: "Query parameter required" });
+    }
+
+    const Product = require('../models/Product');
+
+    // Case-insensitive + partial match
+    const products = await Product.find({
+      name: { $regex: query, $options: 'i' }
+    });
+
+    res.json(products);
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;
